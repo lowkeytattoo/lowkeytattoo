@@ -47,7 +47,7 @@ export default function PrivacyPage() {
           </p>
           <h1 className="text-2xl font-semibold text-foreground mb-2">Política de Privacidad</h1>
           <p className="text-xs text-muted-foreground font-mono">
-            Última actualización: 27 de noviembre de 2026
+            Última actualización: 1 de diciembre de 2026
           </p>
         </header>
 
@@ -59,6 +59,13 @@ export default function PrivacyPage() {
           <p>
             <B>Teléfono:</B>{" "}
             <a href="tel:+34685314986" className="hover:text-foreground transition-colors">+34 685 314 986</a>
+          </p>
+          <p>
+            <B>Corresponsabilidad:</B> el estudio y el artista que te atiende son corresponsables del
+            tratamiento de tus datos (art. 26 RGPD). El estudio gestiona la información, los sistemas y
+            la atención de tus derechos; cada artista es responsable de las fotos que publica en su
+            portfolio y sus redes con tu autorización. Puedes ejercer tus derechos ante cualquiera de
+            ellos escribiendo a <Mail />.
           </p>
           <p>
             Esta política explica cómo tratamos tus datos personales conforme al Reglamento (UE)

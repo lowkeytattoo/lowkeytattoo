@@ -53,7 +53,7 @@ export default function PrivacyPageEn() {
           </p>
           <h1 className="text-2xl font-semibold text-foreground mb-2">Privacy Policy</h1>
           <p className="text-xs text-muted-foreground font-mono">
-            Last updated: 27 November 2026
+            Last updated: 1 December 2026
           </p>
           <p className="text-xs text-muted-foreground mt-3">
             This is a translation for information purposes. If there is any discrepancy, the{" "}
@@ -72,6 +72,13 @@ export default function PrivacyPageEn() {
           <p>
             <B>Phone:</B>{" "}
             <a href="tel:+34685314986" className="hover:text-foreground transition-colors">+34 685 314 986</a>
+          </p>
+          <p>
+            <B>Joint controllers:</B> the studio and the artist who serves you are joint controllers of
+            your data (Article 26 GDPR). The studio manages the information, the systems and requests
+            to exercise your rights; each artist is responsible for the photos they publish in their
+            portfolio and on their social media with your permission. You can exercise your rights
+            against either of them by writing to <Mail />.
           </p>
           <p>
             This policy explains how we process your personal data in accordance with Regulation (EU)
