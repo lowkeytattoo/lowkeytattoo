@@ -73,6 +73,7 @@ export interface Client {
   notes: string | null;
   allergies: string | null;
   birthday: string | null;
+  address?: string | null;
   primary_artist_id: string | null;
   created_at: string;
   updated_at: string;
@@ -196,14 +197,18 @@ export interface ConsentFormData {
   procedure?: { zone: string; description: string; sessionId: string | null; sessionDate: string | null };
   laser?: { phototype: string; sessionNumber: string; pigmentColors: string; parameters: string };
   applicator?: { artistId: string; name: string; nif: string; sanitaryCert: string | null };
-  client?: { birthDate: string; ageAtSigning: number };
+  client?: { birthDate: string; ageAtSigning: number; address?: string };
+  /** Plantilla 2.2 · Productos utilizados (anexo VI D. 154/2004): tintas y lotes, o joya y material. */
+  products?: string;
   minor?: {
     tutorName: string;
     tutorRelation: string;
     tutorDni: string;
+    tutorAge?: number;     // plantilla 2.2 (anexo VII)
+    tutorAddress?: string; // plantilla 2.2 (anexo VII)
     verified: boolean;
     verifiedBy: string;          // nombre de quien comprobó el documento
-    documentPhotoPath: string | null; // archivo aparte en consent-documents, nunca dentro del PDF
+    documentPhotoPath: string | null; // solo plantillas 2.0–2.1 (desde la 2.2 ya no se recoge)
   } | null;
   consents?: {
     procedure: boolean;

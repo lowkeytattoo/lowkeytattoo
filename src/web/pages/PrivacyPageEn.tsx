@@ -107,11 +107,13 @@ export default function PrivacyPageEn() {
           <p><B>b) Data we process at the studio (not through the website):</B></p>
           <p>
             When you get a tattoo, piercing or laser treatment, you sign an <B>informed consent</B>{" "}
-            form at the studio that includes your identification details, your signature and a{" "}
+            form at the studio that includes your identification details and address, the products
+            used (for example, the inks and their batch number, as required by the client register of
+            Canary Islands Decree 154/2004), your signature and a{" "}
             <B>health questionnaire</B> (for example, allergies, skin or blood-borne diseases,
             pregnancy or medication). Health data is a special category of data (art. 9 GDPR) and is
             processed with the safeguards described in section 4. If you are a minor, we also process
-            the data of your legal representative.
+            the data of your legal representative (name, age, address and document number; we do not keep a copy of the document).
           </p>
           <p>
             As a client, we also keep the history of your sessions and the data needed for invoicing.

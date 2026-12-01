@@ -6,7 +6,7 @@ import { supabase } from "@shared/lib/supabase";
 import { ARTISTS, type Artist } from "@shared/config/artists";
 import {
   CONSENT_TEMPLATE_VERSION, QUESTIONS, TYPE_LABEL, NORM_REF, PHOTOTYPES, LEGAL_TEXT, HEALTH_TEXT, CARE_TEXT,
-  rgpdText, imageOptions, NO_IMAGE, fmtDate, sha256Hex, compressImage, buildPdf,
+  rgpdText, imageOptions, NO_IMAGE, fmtDate, sha256Hex, buildPdf,
 } from "@admin/lib/consentDocument";
 import type { Client, ConsentFormType, ConsentFormData, ConsentImagePermissions } from "@shared/types/index";
 import { useCreateConsentForm } from "@admin/hooks/useConsentForms";
@@ -56,7 +56,7 @@ const db = supabase as unknown as SupabaseClient;
 interface Props {
   open: boolean;
   onClose: () => void;
-  client: Pick<Client, "id" | "name" | "phone" | "email" | "birthday">;
+  client: Pick<Client, "id" | "name" | "phone" | "email" | "birthday" | "address">;
   /** Artista de la cuenta actual (aplicador por defecto). */
   artist: Artist;
   /** Si es un documento corregido: id del consentimiento anulado al que sustituye. */
@@ -86,7 +86,6 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
   const sigClient = useRef<SignatureCanvas>(null);
   const sigTutor = useRef<SignatureCanvas>(null);
   const sigApplicator = useRef<SignatureCanvas>(null);
-  const photoInput = useRef<HTMLInputElement>(null);
 
   const [step, setStep] = useState<Step>("intervencion");
   useEffect(() => { scrollRef.current?.scrollTo({ top: 0 }); }, [step]);
@@ -106,15 +105,17 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
   const [laserSession, setLaserSession] = useState("");
   const [pigmentColors, setPigmentColors] = useState("");
   const [laserParams, setLaserParams] = useState("");
+  const [products, setProducts] = useState("");
   // ── Paso 2 ──
   const [clientDni, setClientDni] = useState("");
   const [birthDate, setBirthDate] = useState(client.birthday ?? "");
+  const [clientAddress, setClientAddress] = useState(client.address ?? "");
   const [tutorName, setTutorName] = useState("");
   const [tutorRelation, setTutorRelation] = useState("");
   const [tutorDni, setTutorDni] = useState("");
+  const [tutorAge, setTutorAge] = useState("");
+  const [tutorAddress, setTutorAddress] = useState("");
   const [tutorVerified, setTutorVerified] = useState(false);
-  const [tutorPhoto, setTutorPhoto] = useState<Blob | null>(null);
-  const [tutorPhotoUrl, setTutorPhotoUrl] = useState<string | null>(null);
   // ── Paso 3 ──
   const [answers, setAnswers] = useState<(boolean | null)[]>([]);
   const [details, setDetails] = useState<string[]>([]);
@@ -164,12 +165,9 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
     setFormType(initial?.formType ?? null);
     setApplicatorId(defaultApplicator);
     setSessionId(initial?.sessionId ?? ""); setZone(initial?.zone ?? ""); setDescription(initial?.description ?? "");
-    setPhototype(""); setLaserSession(""); setPigmentColors(""); setLaserParams("");
-    setClientDni(""); setBirthDate(client.birthday ?? "");
-    setTutorName(""); setTutorRelation(""); setTutorDni(""); setTutorVerified(false);
-    setTutorPhoto(null);
-    if (tutorPhotoUrl) URL.revokeObjectURL(tutorPhotoUrl);
-    setTutorPhotoUrl(null);
+    setPhototype(""); setLaserSession(""); setPigmentColors(""); setLaserParams(""); setProducts("");
+    setClientDni(""); setBirthDate(client.birthday ?? ""); setClientAddress(client.address ?? "");
+    setTutorName(""); setTutorRelation(""); setTutorDni(""); setTutorAge(""); setTutorAddress(""); setTutorVerified(false);
     setAnswers(initial?.formType ? new Array(QUESTIONS[initial.formType].length).fill(null) : []);
     setDetails(initial?.formType ? new Array(QUESTIONS[initial.formType].length).fill("") : []);
     setAdditionalInfo("");
@@ -204,27 +202,24 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
     if (s?.body_zone && !zone) setZone(s.body_zone);
   };
 
-  const onPhoto = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const blob = await compressImage(file);
-      if (tutorPhotoUrl) URL.revokeObjectURL(tutorPhotoUrl);
-      setTutorPhoto(blob);
-      setTutorPhotoUrl(URL.createObjectURL(blob));
-    } catch (err) {
-      toast.error((err as Error).message);
-    }
-  };
-
   // ── Validaciones por paso ──
   const unanswered = answers.filter((a) => a === null).length;
   const missingDetails = answers.filter((a, i) => a === true && (details[i] ?? "").trim().length < 3).length;
 
+  // Plantilla 2.2 · anexos VI y VII del Decreto 154/2004
+  const needsProducts = formType === "tattoo" || formType === "piercing";
+  const productsOk = !needsProducts || products.trim().length >= 3;
+  const addressOk = clientAddress.trim().length >= 5;
+  const tutorAgeNum = Number(tutorAge);
+  const tutorOk = tutorName.trim().length >= 3 && tutorRelation.trim().length >= 3 && tutorDni.trim().length >= 5 &&
+    Number.isInteger(tutorAgeNum) && tutorAgeNum >= 18 && tutorAgeNum <= 120 &&
+    tutorAddress.trim().length >= 5 && tutorVerified;
+
   const canNext: Record<Step, boolean> = {
     intervencion: !!formType && !!applicator && !!applicatorNif && zone.trim().length >= 2 &&
-      (formType !== "laser" || !!phototype),
-    cliente: clientDni.trim().length >= 5 && age !== null && !tooYoung &&
-      (!isMinor || (tutorName.trim().length >= 3 && tutorRelation.trim().length >= 3 && tutorDni.trim().length >= 5 && tutorVerified)),
+      (formType !== "laser" || !!phototype) && productsOk,
+    cliente: clientDni.trim().length >= 5 && age !== null && !tooYoung && addressOk &&
+      (!isMinor || tutorOk),
     cuestionario: answers.length > 0 && unanswered === 0 && missingDetails === 0,
     consentimientos: cProcedure && cCare && cHealth,
     firmas: signed.client && signed.applicator && (!isMinor || signed.tutor),
@@ -236,11 +231,13 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
       : legalLoading ? "Cargando datos del aplicador…"
       : !applicatorNif ? `Falta el DNI/NIE de ${applicator.name}: añádelo en Mi perfil → Datos legales`
       : zone.trim().length < 2 ? "Indica la zona"
-      : formType === "laser" && !phototype ? "Indica el fototipo" : undefined,
+      : formType === "laser" && !phototype ? "Indica el fototipo"
+      : !productsOk ? (formType === "piercing" ? "Indica la joya y su material" : "Indica las tintas utilizadas (marca, color y lote)") : undefined,
     cliente: clientDni.trim().length < 5 ? "Falta el documento del cliente"
       : age === null ? "Falta la fecha de nacimiento"
       : tooYoung ? `No se realizan procedimientos a menores de ${MIN_AGE} años`
-      : isMinor && !tutorVerified ? "Completa y comprueba los datos del representante" : undefined,
+      : !addressOk ? "Falta el domicilio del cliente"
+      : isMinor && !tutorOk ? "Completa y comprueba los datos del representante (nombre, relación, DNI, edad y domicilio)" : undefined,
     cuestionario: unanswered > 0 ? `Faltan ${unanswered} ${unanswered === 1 ? "respuesta" : "respuestas"}`
       : missingDetails > 0 ? "Añade la aclaración de cada «Sí»" : undefined,
     consentimientos: !(cProcedure && cCare && cHealth) ? "Faltan las casillas obligatorias" : undefined,
@@ -250,9 +247,12 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
   };
 
   const goNext = () => {
-    if (step === "cliente" && !client.birthday && birthDate) {
-      // Guardar la fecha de nacimiento en la ficha si no estaba (no bloquea si falla)
-      updateClient.mutate({ id: client.id, birthday: birthDate }, { onError: () => undefined });
+    if (step === "cliente") {
+      // Guardar en la ficha la fecha de nacimiento y el domicilio si no estaban (no bloquea si falla)
+      const patch: { birthday?: string; address?: string } = {};
+      if (!client.birthday && birthDate) patch.birthday = birthDate;
+      if (!client.address && clientAddress.trim()) patch.address = clientAddress.trim();
+      if (Object.keys(patch).length > 0) updateClient.mutate({ id: client.id, ...patch }, { onError: () => undefined });
     }
     setStep(STEPS[stepIndex + 1]);
   };
@@ -276,17 +276,6 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
 
       const formId = crypto.randomUUID();
       const session = sessions?.find((s) => s.id === sessionId) ?? null;
-
-      // 1. Foto del documento del representante: archivo aparte, nunca en el PDF
-      let documentPhotoPath: string | null = null;
-      if (isMinor && tutorPhoto) {
-        documentPhotoPath = `${client.id}/representante_${formId}.jpg`;
-        const { error } = await supabase.storage
-          .from("consent-documents")
-          .upload(documentPhotoPath, tutorPhoto, { contentType: "image/jpeg" });
-        if (error) throw error;
-        uploaded.push(documentPhotoPath);
-      }
 
       const questions = QUESTIONS[formType];
       const formData: ConsentFormData = {
@@ -313,22 +302,25 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
           ? { phototype, sessionNumber: laserSession.trim(), pigmentColors: pigmentColors.trim(), parameters: laserParams.trim() }
           : undefined,
         applicator: { artistId: applicator.id, name: applicator.name, nif: applicatorNif, sanitaryCert: applicatorCert },
-        client: { birthDate, ageAtSigning: age },
+        client: { birthDate, ageAtSigning: age, address: clientAddress.trim() },
+        products: needsProducts ? products.trim() : undefined,
         minor: isMinor
           ? {
               tutorName: tutorName.trim(),
               tutorRelation: tutorRelation.trim(),
               tutorDni: tutorDni.trim(),
+              tutorAge: tutorAgeNum,
+              tutorAddress: tutorAddress.trim(),
               verified: tutorVerified,
               verifiedBy: profile?.display_name ?? applicator.name,
-              documentPhotoPath,
+              documentPhotoPath: null, // desde la plantilla 2.2 no se recoge (el decreto solo pide el número)
             }
           : null,
         consents: { procedure: cProcedure, careInstructions: cCare, healthData: cHealth, image },
         signatures: { client: true, tutor: isMinor, applicator: true },
       };
 
-      // 2. PDF + huella
+      // 1. PDF + huella
       const pdfBlob = buildPdf({
         formType,
         client,
@@ -351,7 +343,7 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
       if (upErr) throw upErr;
       uploaded.push(pdfPath);
 
-      // 3. Registro (estado, autor y hora los fija/valida la base de datos)
+      // 2. Registro (estado, autor y hora los fija/valida la base de datos)
       await createConsent.mutateAsync({
         id: formId,
         client_id: client.id,
@@ -514,6 +506,15 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
                     <Input value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Ej.: rosa fine line, 8 cm" className="bg-background border-border" />
                     <p className="text-[11px] text-muted-foreground">Sin datos de salud: van en el cuestionario.</p>
                   </div>
+                  {needsProducts && (
+                    <div className="space-y-1.5">
+                      <Label className={label}>{formType === "piercing" ? "Joya y material (referencia o lote) *" : "Tintas utilizadas (marca, color y lote) *"}</Label>
+                      <Input value={products} onChange={(e) => setProducts(e.target.value)} maxLength={300}
+                        placeholder={formType === "piercing" ? "Ej.: labret titanio ASTM F136, ref. 1234" : "Ej.: Dynamic negro lote 2405A; Eternal rojo lote E77"}
+                        className="bg-background border-border" />
+                      <p className="text-[11px] text-muted-foreground">Registro de clientes del Decreto 154/2004 (anexo VI). Queda en el PDF.</p>
+                    </div>
+                  )}
 
                   {formType === "laser" && (
                     <div className="space-y-3 p-3 rounded-lg border border-border bg-background">
@@ -569,6 +570,11 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
                   <Input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} className="bg-background border-border" />
                 </div>
               </div>
+              <div className="space-y-1.5">
+                <Label className={label}>Domicilio *</Label>
+                <Input value={clientAddress} onChange={(e) => setClientAddress(e.target.value)} maxLength={200} placeholder="Calle, número, código postal y municipio" className="bg-background border-border" />
+                {!client.address && <p className="text-[11px] text-muted-foreground">Se guardará también en la ficha del cliente.</p>}
+              </div>
               {age !== null && (
                 <p className={`text-xs ${tooYoung ? "text-destructive font-medium" : "text-muted-foreground"}`}>
                   Edad: {age} años
@@ -594,25 +600,18 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
                       <Label className={label}>DNI / NIE *</Label>
                       <Input value={tutorDni} onChange={(e) => setTutorDni(e.target.value.toUpperCase())} maxLength={20} className="bg-background border-border uppercase" />
                     </div>
+                    <div className="space-y-1.5">
+                      <Label className={label}>Edad *</Label>
+                      <Input type="number" inputMode="numeric" min={18} max={120} value={tutorAge} onChange={(e) => setTutorAge(e.target.value)} className="bg-background border-border" />
+                    </div>
+                    <div className="space-y-1.5 col-span-2">
+                      <Label className={label}>Domicilio del representante *</Label>
+                      <Input value={tutorAddress} onChange={(e) => setTutorAddress(e.target.value)} maxLength={200} placeholder="Calle, número, código postal y municipio" className="bg-background border-border" />
+                    </div>
                   </div>
-                  <div className="space-y-2">
-                    <input ref={photoInput} type="file" accept="image/*" capture="environment" className="hidden"
-                      onChange={(e) => { void onPhoto(e.target.files?.[0]); e.target.value = ""; }} />
-                    <Button type="button" variant="outline" size="sm" onClick={() => photoInput.current?.click()}>
-                      {tutorPhoto ? "Repetir foto del documento" : "Fotografiar documento del representante"}
-                    </Button>
-                    {tutorPhotoUrl && (
-                      <div className="flex items-center gap-3">
-                        <img src={tutorPhotoUrl} alt="Documento del representante" className="h-16 rounded border border-border object-cover" />
-                        <button type="button" className="text-xs underline text-muted-foreground" onClick={() => { setTutorPhoto(null); if (tutorPhotoUrl) URL.revokeObjectURL(tutorPhotoUrl); setTutorPhotoUrl(null); }}>
-                          Quitar foto
-                        </button>
-                      </div>
-                    )}
-                    <p className="text-[11px] text-muted-foreground">
-                      Opcional. Se guarda como archivo privado aparte; no se incluye en el PDF ni en la copia del cliente.
-                    </p>
-                  </div>
+                  <p className="text-[11px] text-muted-foreground">
+                    No se fotografía ni se guarda copia del documento: basta con comprobarlo y anotar su número (Decreto 154/2004, anexo VII).
+                  </p>
                   <div className="flex items-start gap-2">
                     <Checkbox id="tutor-verified" checked={tutorVerified} onCheckedChange={(v) => setTutorVerified(!!v)} className="mt-0.5" />
                     <Label htmlFor="tutor-verified" className="text-sm cursor-pointer leading-snug">
@@ -718,9 +717,10 @@ export function ConsentFormModal({ open, onClose, client, artist, replacesId = n
               <div className="p-3 rounded-lg bg-background border border-border text-sm space-y-1">
                 <p className={`${label} text-muted-foreground mb-1`}>Resumen</p>
                 <p><strong>{TYPE_LABEL[formType]}</strong> · {zone}{description ? ` · ${description}` : ""}</p>
+                {needsProducts && <p>{formType === "piercing" ? "Joya" : "Tintas"}: {products}</p>}
                 <p>Aplicador: {applicator.name} · DNI/NIE {applicatorNif}</p>
-                <p>Cliente: {client.name} · {clientDni} · {age} años</p>
-                {isMinor && <p>Representante: {tutorName} ({tutorRelation}) · {tutorDni}{tutorPhoto ? " · foto del documento adjunta" : ""}</p>}
+                <p>Cliente: {client.name} · {clientDni} · {age} años · {clientAddress}</p>
+                {isMinor && <p>Representante: {tutorName} ({tutorRelation}) · {tutorDni} · {tutorAge} años · {tutorAddress}</p>}
                 <p>Cuestionario: {answers.filter((a) => a === true).length} respuestas «Sí»</p>
                 <p>Procedimiento: {yesNo(cProcedure)} · Cuidados: {yesNo(cCare)} · Datos de salud: {yesNo(cHealth)}</p>
                 <p>

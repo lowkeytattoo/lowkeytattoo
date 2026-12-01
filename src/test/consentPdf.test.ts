@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildPdf, QUESTIONS, CONSENT_TEMPLATE_VERSION, sha256Hex } from "@admin/lib/consentDocument";
+import { buildPdf, QUESTIONS, CONSENT_TEMPLATE_VERSION, LEGAL_TEXT, sha256Hex } from "@admin/lib/consentDocument";
 import type { ConsentFormData, ConsentFormType } from "@shared/types/index";
 
 // jsdom no implementa Blob.text()/arrayBuffer(); en el navegador sí existen.
@@ -31,9 +31,10 @@ function data(type: ConsentFormType, minor: boolean): ConsentFormData {
     procedure: { zone: "Antebrazo", description: "Prueba", sessionId: null, sessionDate: null },
     laser: type === "laser" ? { phototype: "III", sessionNumber: "2", pigmentColors: "negro", parameters: "1064 nm" } : undefined,
     applicator: { artistId: "pablo", name: "Pablo Matos", nif: "11111111H", sanitaryCert: "CERT-1" },
-    client: { birthDate: minor ? "2009-06-15" : "1990-01-01", ageAtSigning: minor ? 17 : 36 },
+    client: { birthDate: minor ? "2009-06-15" : "1990-01-01", ageAtSigning: minor ? 17 : 36, address: "Calle Prueba 1, 38001 Santa Cruz" },
+    products: type === "tattoo" ? "Tinta Prueba negro lote LOTE-123" : type === "piercing" ? "Labret titanio F136 ref. REF-9" : undefined,
     minor: minor
-      ? { tutorName: "Representante Prueba", tutorRelation: "Madre", tutorDni: "22222222J", verified: true, verifiedBy: "Pablo Matos", documentPhotoPath: "c/representante_x.jpg" }
+      ? { tutorName: "Representante Prueba", tutorRelation: "Madre", tutorDni: "22222222J", tutorAge: 45, tutorAddress: "Calle Tutor 2, 38002 Santa Cruz", verified: true, verifiedBy: "Pablo Matos", documentPhotoPath: null }
       : null,
     consents: { procedure: true, careInstructions: true, healthData: true, image: { internal: true, studioWeb: false, studioSocial: true, artistPortfolio: false, artistSocial: false } },
     signatures: { client: true, tutor: minor, applicator: true },
@@ -55,7 +56,7 @@ async function render(type: ConsentFormType, minor: boolean) {
   return { blob, text };
 }
 
-describe("PDF del consentimiento (plantilla 2.1)", () => {
+describe("PDF del consentimiento (plantilla 2.2)", () => {
   it("tatuaje adulto: normativa, aplicador, firmas y sin representante", async () => {
     const { blob, text } = await render("tattoo", false);
     expect(blob.size).toBeGreaterThan(5000);
@@ -64,16 +65,34 @@ describe("PDF del consentimiento (plantilla 2.1)", () => {
     expect(text).toContain("11111111H");
     expect(text).toContain("FIRMA DEL APLICADOR");
     expect(text).not.toContain("FIRMA DEL REPRESENTANTE");
-    expect(text).toContain("Plantilla v2.1");
+    expect(text).toContain("Plantilla v2.2");
     expect(text).toContain("AUTORIZACIONES DE IMAGEN");
   });
 
-  it("menor: representante y su firma, pero la foto del documento NO va en el PDF", async () => {
+  it("menor: representante con edad y domicilio (anexo VII), sin copia del documento", async () => {
     const { text } = await render("piercing", true);
     expect(text).toContain("REPRESENTANTE LEGAL");
     expect(text).toContain("FIRMA DEL REPRESENTANTE");
     expect(text).toContain("22222222J");
-    expect(text).not.toContain("representante_x.jpg");
+    expect(text).toContain("45 a"); // «45 años» (la ñ va codificada en el PDF)
+    expect(text).toContain("Calle Tutor 2");
+    expect(text).not.toContain("Copia del documento archivada");
+  });
+
+  it("registro de clientes (anexo VI): domicilio del cliente y productos con lote", async () => {
+    const tattoo = await render("tattoo", false);
+    expect(tattoo.text).toContain("Calle Prueba 1");
+    expect(tattoo.text).toContain("LOTE-123");
+    const piercing = await render("piercing", false);
+    expect(piercing.text).toContain("Joya y material");
+    expect(piercing.text).toContain("REF-9");
+  });
+
+  it("riesgos del modelo canario en el texto del tatuaje y del piercing", () => {
+    for (const t of ["tattoo", "piercing"] as const) {
+      expect(LEGAL_TEXT[t]).toContain("hemorragia");
+      expect(LEGAL_TEXT[t]).toContain("infección local o generalizada");
+    }
   });
 
   it("láser: sin cita normativa y con datos técnicos", async () => {

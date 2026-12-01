@@ -108,6 +108,7 @@ export default function ClientProfile() {
   const [editNotes, setEditNotes] = useState("");
   const [editAllergies, setEditAllergies] = useState("");
   const [editBirthday, setEditBirthday] = useState("");
+  const [editAddress, setEditAddress] = useState("");
 
   const [showSessionModal, setShowSessionModal] = useState(false);
   const [sessionDate, setSessionDate] = useState(format(new Date(), "yyyy-MM-dd"));
@@ -249,6 +250,7 @@ export default function ClientProfile() {
     setEditNotes(client.notes ?? "");
     setEditAllergies(client.allergies ?? "");
     setEditBirthday(client.birthday ?? "");
+    setEditAddress(client.address ?? "");
     setEditing(true);
   };
 
@@ -261,6 +263,7 @@ export default function ClientProfile() {
       notes: editNotes || null,
       allergies: editAllergies || null,
       birthday: editBirthday || null,
+      address: editAddress.trim() || null,
     });
     setEditing(false);
   };
@@ -406,6 +409,7 @@ export default function ClientProfile() {
                 <Input placeholder="Alergias" value={editAllergies} onChange={(e) => setEditAllergies(e.target.value)} className="bg-background border-border" />
                 <BirthdayInput value={editBirthday} onChange={setEditBirthday} placeholder="Fecha de nacimiento" />
               </div>
+              <Input placeholder="Domicilio (calle, número, CP y municipio)" value={editAddress} onChange={(e) => setEditAddress(e.target.value)} maxLength={200} className="bg-background border-border" />
               <div className="flex gap-2">
                 <Button onClick={saveEdit} className="cta-button" disabled={updateClient.isPending}>Guardar</Button>
                 <Button variant="ghost" onClick={() => setEditing(false)}>Cancelar</Button>
@@ -452,6 +456,7 @@ export default function ClientProfile() {
                     {formatLocalDate(client.birthday, "d MMM yyyy", { locale: es })}
                   </span>
                 )}
+                {client.address && <span>{client.address}</span>}
                 {client.allergies && (
                   <Badge variant="destructive" className="text-xs">
                     Alergias: {client.allergies}
@@ -1409,6 +1414,7 @@ export default function ClientProfile() {
             phone: client.phone,
             email: client.email,
             birthday: client.birthday,
+            address: client.address ?? null,
           }}
           artist={currentArtist}
           replacesId={correctionOf.id}
@@ -1433,6 +1439,7 @@ export default function ClientProfile() {
             phone: client.phone,
             email: client.email,
             birthday: client.birthday,
+            address: client.address ?? null,
           }}
           artist={currentArtist}
         />

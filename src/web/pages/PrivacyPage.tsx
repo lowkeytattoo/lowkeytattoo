@@ -94,11 +94,12 @@ export default function PrivacyPage() {
           <p><B>b) Datos que tratamos en el estudio (no a través de la web):</B></p>
           <p>
             Cuando te realizas un tatuaje, piercing o tratamiento láser, firmas en el estudio un
-            documento de <B>consentimiento informado</B> que incluye tus datos identificativos, tu
-            firma y un <B>cuestionario de salud</B> (por ejemplo, alergias, enfermedades de la piel o
+            documento de <B>consentimiento informado</B> que incluye tus datos identificativos y tu
+            domicilio, los productos utilizados (por ejemplo, las tintas y su lote, como exige el
+            registro de clientes del Decreto 154/2004), tu firma y un <B>cuestionario de salud</B> (por ejemplo, alergias, enfermedades de la piel o
             de transmisión sanguínea, embarazo o medicación). Estos datos de salud son una categoría
             especial de datos (art. 9 RGPD) y se tratan con las garantías del apartado 4. Si eres menor
-            de edad, también tratamos los datos de tu representante legal.
+            de edad, también tratamos los datos de tu representante legal (nombre, edad, domicilio y número de documento; no guardamos copia del documento).
           </p>
           <p>
             Como cliente, también guardamos el historial de tus sesiones y los datos necesarios para

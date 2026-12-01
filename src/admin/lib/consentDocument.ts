@@ -12,11 +12,17 @@ import { PIRATA_ONE_B64 } from "@admin/lib/pirataOneFont";
 // con criterio de asesoría a petición del titular. ⚠️ PENDIENTES DE
 // VERIFICACIÓN PROFESIONAL: cotejo con anexos VI/VII del Decreto 154/2004,
 // régimen sanitario del láser (V-02) y entrega obligatoria de copia.
+//
+// Plantilla 2.2 (01/12/2026): cotejo con el Decreto 154/2004 (BOC 19/11/2004).
+// Anexo VI: domicilio del cliente y productos utilizados. Anexo VII: edad y
+// domicilio del representante; riesgos «infección local o generalizada» y
+// «hemorragia». Sin foto del documento del representante (el decreto solo pide
+// el número). Ver docs/INFORME_NORMATIVA_SANITARIA_Y_SALUD_2026-12-01.
 // Al cambiar cualquier texto o pregunta, subir CONSENT_TEMPLATE_VERSION:
 // los documentos firmados conservan su versión.
 // ═══════════════════════════════════════════════════════════════════════════
 
-export const CONSENT_TEMPLATE_VERSION = "2.1";
+export const CONSENT_TEMPLATE_VERSION = "2.2";
 
 // ─── Cuestionarios por tipo ──────────────────────────────────────────────────
 
@@ -99,12 +105,12 @@ export const PHOTOTYPES = ["I", "II", "III", "IV", "V", "VI"];
 export const LEGAL_TEXT: Record<ConsentFormType, string> = {
   tattoo:
     "He sido informado/a de forma clara y comprensible sobre el tatuaje que se me va a realizar. Consiste en introducir pigmentos en la piel con agujas estériles de un solo uso y material esterilizado o desechable, y su resultado es permanente: eliminarlo después requiere tratamientos largos, costosos y no siempre completos. " +
-    "Conozco sus riesgos y posibles complicaciones: dolor, inflamación y enrojecimiento pasajeros; infección local; reacción alérgica a los pigmentos, que puede aparecer incluso años después; cicatrización anómala o queloides; y pérdida o alteración del color. El resultado puede variar según mi tipo de piel y los cuidados que siga. " +
+    "Conozco sus riesgos y posibles complicaciones: dolor, inflamación y enrojecimiento pasajeros; hemorragia o sangrado; infección local o generalizada; reacción alérgica a los pigmentos, que puede aparecer incluso años después; cicatrización anómala o queloides; y pérdida o alteración del color. El resultado puede variar según mi tipo de piel y los cuidados que siga. " +
     "He respondido con veracidad al cuestionario de salud y sé que ocultar información aumenta estos riesgos. Me comprometo a seguir las instrucciones de cuidado y a consultar a un profesional sanitario ante signos de infección o reacción (fiebre, dolor intenso, supuración o enrojecimiento que se extiende). " +
     "He podido hacer todas las preguntas que he considerado necesarias. Presto mi consentimiento de forma libre y voluntaria y sé que puedo revocarlo en cualquier momento antes de que comience el procedimiento.",
   piercing:
     "He sido informado/a de forma clara y comprensible sobre el piercing que se me va a realizar. Consiste en perforar la piel o el tejido con una aguja estéril de un solo uso y colocar una joya de material apto para perforaciones. Si más adelante retiro la joya, puede quedar una pequeña cicatriz permanente. " +
-    "Conozco sus riesgos y posibles complicaciones: dolor, sangrado e inflamación pasajeros; infección; rechazo o desplazamiento de la joya; queloides o cicatrices elevadas; y reacción alérgica al metal. Según la zona puede haber riesgos específicos (en el cartílago la cicatrización es más lenta; en la boca, posibles daños en dientes y encías). La cicatrización puede durar de semanas a varios meses. " +
+    "Conozco sus riesgos y posibles complicaciones: dolor, hemorragia o sangrado e inflamación pasajeros; infección local o generalizada; rechazo o desplazamiento de la joya; queloides o cicatrices elevadas; y reacción alérgica al metal. Según la zona puede haber riesgos específicos (en el cartílago la cicatrización es más lenta; en la boca, posibles daños en dientes y encías). La cicatrización puede durar de semanas a varios meses. " +
     "He respondido con veracidad al cuestionario de salud. Me comprometo a seguir las instrucciones de cuidado, a no manipular ni cambiar la joya antes de la cicatrización completa y a consultar a un profesional sanitario ante signos de infección. " +
     "He podido hacer todas las preguntas que he considerado necesarias. Presto mi consentimiento de forma libre y voluntaria y sé que puedo revocarlo en cualquier momento antes de que comience el procedimiento.",
   laser:
@@ -287,6 +293,7 @@ export function buildPdf(p: PdfParams): Blob {
   kv("Zona", fd.procedure?.zone ?? "");
   if (fd.procedure?.description) kv("Descripción", fd.procedure.description);
   if (fd.procedure?.sessionDate) kv("Sesión", fmtDate(fd.procedure.sessionDate));
+  if (fd.products) kv(p.formType === "piercing" ? "Joya y material" : "Productos (lote)", fd.products);
   if (fd.laser) {
     kv("Fototipo", fd.laser.phototype);
     if (fd.laser.sessionNumber) kv("Nº de sesión", fd.laser.sessionNumber);
@@ -318,6 +325,10 @@ export function buildPdf(p: PdfParams): Blob {
   pdf.setFontSize(8).setFont("helvetica", "normal");
   pdf.text(`DNI/NIE/Pasaporte: ${fd.clientDni || "—"}`, col2, yR); yR += 4.5;
   if (fd.client) { pdf.text(`Nacimiento: ${fmtDate(fd.client.birthDate)} (${fd.client.ageAtSigning} años)`, col2, yR); yR += 4.5; }
+  if (fd.client?.address) {
+    const addrLines = pdf.splitTextToSize(`Domicilio: ${fd.client.address}`, colW);
+    pdf.text(addrLines, col2, yR); yR += addrLines.length * 4.5;
+  }
   if (p.client.phone) { pdf.text(`Tel: ${p.client.phone}`, col2, yR); yR += 4.5; }
   if (p.client.email) {
     const emailLines = pdf.splitTextToSize(`Email: ${p.client.email}`, colW);
@@ -332,6 +343,8 @@ export function buildPdf(p: PdfParams): Blob {
     kv("Nombre", fd.minor.tutorName);
     kv("Relación", fd.minor.tutorRelation);
     kv("DNI/NIE", fd.minor.tutorDni);
+    if (fd.minor.tutorAge) kv("Edad", `${fd.minor.tutorAge} años`);
+    if (fd.minor.tutorAddress) kv("Domicilio", fd.minor.tutorAddress);
     kv("Comprobación", `Documento y representación comprobados por ${fd.minor.verifiedBy}` +
       (fd.minor.documentPhotoPath ? ". Copia del documento archivada aparte (no incluida en este PDF)." : "."));
     y += 1;
