@@ -222,7 +222,13 @@ export default function PrivacyPageEn() {
             <li><B>Vercel Inc.</B>: website hosting.</li>
             <li><B>Brevo (Sendinblue SAS, France)</B>: sending confirmation and notification emails.</li>
             <li><B>CallMeBot</B>: internal WhatsApp notifications to the team when a new request comes in. The notification only shows the service, the artist, the requested date and a reference number; it does not include your personal data.</li>
-            <li><B>Google</B>: Google Calendar (internal schedule). In addition, only if you give your consent: Google Analytics and Google Maps.</li>
+            <li><B>Google</B>: Google Calendar (internal schedule) and Gmail (studio email). In addition, only if you give your consent: Google Analytics and Google Maps.</li>
+            <li><B>ImprovMX</B>: receiving and forwarding email sent to @tattoolowkey.com addresses.</li>
+            <li><B>Backblaze Inc.</B>: storage of backups, encrypted before they leave our systems (servers in the EU, Amsterdam).</li>
+            <li><B>GitHub (Microsoft)</B>: code hosting and automated execution of backups.</li>
+            <li><B>ARP Web Canarias</B>: development and technical maintenance of the website and the internal area.</li>
+            <li><B>Asesoría Hernández Mara S.L.</B>: accounting and tax obligations.</li>
+            <li><B>Verisure</B>: alarm and video surveillance of the studio entrance.</li>
             <li><B>Meta Platforms Ireland Ltd.</B>: Meta Pixel, only if you give your consent.</li>
             <li><B>Elfsight Inc.</B>: displays the embedded Instagram feed, only if you accept external content.</li>
           </ul>
@@ -234,7 +240,7 @@ export default function PrivacyPageEn() {
 
         <Section title="7. International Transfers">
           <p>
-            Some providers (Google, Meta, Vercel and Elfsight) may process data outside the European
+            Some providers (Google, Meta, Vercel, Elfsight, GitHub and ImprovMX) may process data outside the European
             Economic Area, especially in the USA. These transfers are covered by the EU-US Data
             Privacy Framework (European Commission adequacy decision of 10 July 2023) or, failing
             that, by the standard contractual clauses approved by the European Commission.

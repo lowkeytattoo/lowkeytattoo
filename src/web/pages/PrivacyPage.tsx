@@ -212,7 +212,13 @@ export default function PrivacyPage() {
             <li><B>Vercel Inc.</B>: alojamiento de la página web.</li>
             <li><B>Brevo (Sendinblue SAS, Francia)</B>: envío de los emails de confirmación y de aviso.</li>
             <li><B>CallMeBot</B>: avisos internos por WhatsApp al equipo cuando entra una solicitud nueva. El aviso solo indica el servicio, el artista, la fecha solicitada y un número de referencia; no incluye tus datos personales.</li>
-            <li><B>Google</B>: Google Calendar (agenda interna). Además, solo si das tu consentimiento: Google Analytics y Google Maps.</li>
+            <li><B>Google</B>: Google Calendar (agenda interna) y Gmail (correo del estudio). Además, solo si das tu consentimiento: Google Analytics y Google Maps.</li>
+            <li><B>ImprovMX</B>: recepción y reenvío del correo enviado a las direcciones @tattoolowkey.com.</li>
+            <li><B>Backblaze Inc.</B>: almacenamiento de las copias de seguridad, cifradas antes de salir de nuestros sistemas (servidores en la UE, Ámsterdam).</li>
+            <li><B>GitHub (Microsoft)</B>: alojamiento del código y ejecución automática de las copias de seguridad.</li>
+            <li><B>ARP Web Canarias</B>: desarrollo y mantenimiento técnico de la web y del área interna.</li>
+            <li><B>Asesoría Hernández Mara S.L.</B>: contabilidad y obligaciones fiscales.</li>
+            <li><B>Verisure</B>: alarma y videovigilancia de la entrada del estudio.</li>
             <li><B>Meta Platforms Ireland Ltd.</B>: Meta Pixel, solo si das tu consentimiento.</li>
             <li><B>Elfsight Inc.</B>: muestra el feed de Instagram integrado, solo si aceptas el contenido externo.</li>
           </ul>
@@ -224,7 +230,7 @@ export default function PrivacyPage() {
 
         <Section title="7. Transferencias Internacionales">
           <p>
-            Algunos proveedores (Google, Meta, Vercel y Elfsight) pueden tratar datos fuera del Espacio Económico
+            Algunos proveedores (Google, Meta, Vercel, Elfsight, GitHub e ImprovMX) pueden tratar datos fuera del Espacio Económico
             Europeo, sobre todo en EE. UU. Esas transferencias se amparan en el Marco de Privacidad de
             Datos UE-EE. UU. (Decisión de adecuación de la Comisión Europea de 10 de julio de 2023) o,
             en su defecto, en las cláusulas contractuales tipo aprobadas por la Comisión Europea.
