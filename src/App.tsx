@@ -33,6 +33,7 @@ const CookiesPageEn = lazy(() => import("@web/pages/CookiesPageEn"));
 
 // Admin pages — lazy loaded (behind auth, excluded from public bundle)
 const AdminLogin        = lazy(() => import("@admin/pages/Login"));
+const AdminResetPassword = lazy(() => import("@admin/pages/ResetPassword"));
 const AdminDashboard    = lazy(() => import("@admin/pages/Dashboard"));
 const AdminClients      = lazy(() => import("@admin/pages/Clients"));
 const AdminActivityLog   = lazy(() => import("@admin/pages/ActivityLog"));
@@ -137,6 +138,16 @@ const App = () => (
                     element={
                       <Suspense fallback={<AdminFallback />}>
                         <AdminLogin />
+                      </Suspense>
+                    }
+                  />
+
+                  {/* ── Password recovery (link from the reset email) ── */}
+                  <Route
+                    path="/admin/reset-password"
+                    element={
+                      <Suspense fallback={<AdminFallback />}>
+                        <AdminResetPassword />
                       </Suspense>
                     }
                   />
